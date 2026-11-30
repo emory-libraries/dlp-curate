@@ -8,9 +8,9 @@ class ReindexObjectJob < Hyrax::ApplicationJob
     obj = pull_object_based_on_id(id:)
     case obj
     when Hyrax::Resource
-      Hyrax.index_adapter.save(resource:)
+      Hyrax.index_adapter.save(resource: obj)
     else
-      pulled_af_obj.update_index
+      obj.update_index
     end
   end
 end
