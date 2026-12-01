@@ -33,5 +33,10 @@
 //= require hyrax
 //= require hyrax/autocomplete/default
 //= require almond
-//= require bulkrax/application
+//= require bulkrax/bulkrax
+//= require bulkrax/datatables
+//= require bulkrax/entries
+//= require bulkrax/exporters
+//= require bulkrax/importers
+//= require bulkrax/navtabs
 //= require newspaper_works/ocr_search

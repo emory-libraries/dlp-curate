@@ -13,13 +13,13 @@ Blacklight.onLoad(function() {
       "lengthMenu": [[30, 100, 200], [30, 100, 200]],
       "columns": [
         { "data": "identifier" },
-        { "data": "title" }, // Emory Additions
+        { "data": "title[, ]", "orderable": false }, // Emory Additions
         { "data": "id" },
         { "data": "status_message" },
         { "data": "type" },
         { "data": "updated_at" },
         { "data": "errors", "orderable": false },
-        { "data": "curate_obj" }, // Emory Additions
+        { "data": "curate_obj", "orderable": false }, // Emory Additions
         { "data": "actions", "orderable": false }
       ],
       drawCallback: function() {
