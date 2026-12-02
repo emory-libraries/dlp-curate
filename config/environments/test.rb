@@ -2,7 +2,7 @@
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
-  config.assets.debug = true
+  config.assets.debug = ENV['CI'] ? false : true
   config.assets.css_compressor = :sass
   config.log_level = :info
 

@@ -98,6 +98,10 @@ jobs:
             - samvera/install_solr_core:
                 solr_port: << parameters.solr_port >>
 
+            - run:
+                name: Precompile assets
+                command: bundle exec rails assets:precompile
+
             - samvera/parallel_rspec
 
             - qlty-orb/coverage_publish:

@@ -43,7 +43,7 @@ set :local_user, -> { `git config user.name`.chomp }
 # Restart apache on RedHat
 namespace :deploy do
   after :finishing, :restart_apache do
-    on roles(:ubuntu) do
+    on roles(:app) do
       execute :sudo, :systemctl, :restart, :httpd
     end
   end
@@ -70,19 +70,10 @@ namespace :sidekiq do
   end
 end
 
-# Restart apache on Ubuntu
-namespace :deploy do
-  after :finishing, :restart_apache do
-    on roles(:ubuntuapp) do
-      execute :sudo, :systemctl, :restart, :apache2
-    end
-  end
-end
-
 # Setup DCE accounts on Ubuntu
 namespace :deploy do
   task :dce_accounts do
-    on roles(:ubuntuapp) do
+    on roles(:collection) do
       within current_path do
         with rails_env: fetch(:rails_env) do
           execute :rake, "dce:account_setup"
