@@ -42,7 +42,7 @@ set :local_user, -> { `git config user.name`.chomp }
 
 # Restart apache on RedHat
 namespace :deploy do
-  after :finishing, :restart_apache do
+  after :log_revision, :restart_apache do
     on roles(:app) do
       execute :sudo, :systemctl, :restart, :httpd
     end
@@ -55,7 +55,7 @@ namespace :sidekiq do
     invoke 'sidekiq:start'
   end
 
-  before 'deploy:finished', 'sidekiq:restart'
+  after 'deploy:restart_apache', 'sidekiq:restart'
 
   task :stop do
     on roles(:app) do
