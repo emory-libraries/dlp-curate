@@ -42,8 +42,8 @@ set :local_user, -> { `git config user.name`.chomp }
 
 # Restart apache on RedHat
 namespace :deploy do
-  after :finishing, :restart_apache do
-    on roles(:ubuntu) do
+  after :log_revision, :restart_apache do
+    on roles(:app) do
       execute :sudo, :systemctl, :restart, :httpd
     end
   end
@@ -55,7 +55,7 @@ namespace :sidekiq do
     invoke 'sidekiq:start'
   end
 
-  before 'deploy:finished', 'sidekiq:restart'
+  after 'deploy:restart_apache', 'sidekiq:restart'
 
   task :stop do
     on roles(:app) do
@@ -68,29 +68,6 @@ namespace :sidekiq do
       execute :sudo, :systemctl, :start, :sidekiq
     end
   end
-end
-
-# Restart apache on Ubuntu
-namespace :deploy do
-  after :finishing, :restart_apache do
-    on roles(:ubuntuapp) do
-      execute :sudo, :systemctl, :restart, :apache2
-    end
-  end
-end
-
-# Setup DCE accounts on Ubuntu
-namespace :deploy do
-  task :dce_accounts do
-    on roles(:ubuntuapp) do
-      within current_path do
-        with rails_env: fetch(:rails_env) do
-          execute :rake, "dce:account_setup"
-        end
-      end
-    end
-  end
-  after :finishing, :dce_accounts
 end
 
 # On deploy, ensure library collection type exists
