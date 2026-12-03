@@ -70,20 +70,6 @@ namespace :sidekiq do
   end
 end
 
-# Setup DCE accounts on Ubuntu
-namespace :deploy do
-  task :dce_accounts do
-    on roles(:collection) do
-      within current_path do
-        with rails_env: fetch(:rails_env) do
-          execute :rake, "dce:account_setup"
-        end
-      end
-    end
-  end
-  after :finishing, :dce_accounts
-end
-
 # On deploy, ensure library collection type exists
 namespace :deploy do
   task :create_library_collection_type do
