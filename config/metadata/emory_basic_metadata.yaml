@@ -261,6 +261,7 @@ attributes:
       multiple: false
     index_keys:
       - "source_collection_id_tesi"
+      - "source_collection_id_tesim"
     predicate: http://metadata.emory.edu/vocab/cor-terms#sourceCollectionID
   staff_notes:
     type: string
