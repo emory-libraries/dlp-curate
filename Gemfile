@@ -49,6 +49,7 @@ gem 'riiif', '~> 2.8'
 gem 'shakapacker', '~> 6.6.0'
 gem 'sidekiq', '~> 7.0'
 gem 'sidekiq-limit_fetch'
+gem 'sidekiq-throttled'
 gem 'stackprof', require: false
 gem 'turbolinks', '~> 5'
 gem 'twitter-typeahead-rails', '0.11.1.pre.corejavascript'
