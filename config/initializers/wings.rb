@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 # rubocop:disable Metrics/BlockLength
+require 'faraday/retry'
 
 # Frigg setup adapted from hyku
 if Hyrax.config.valkyrie_transition?
