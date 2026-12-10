@@ -9,6 +9,7 @@
 # customizable behavior for IiifSearchAnnotation
 module BlacklightIiifSearch
   module AnnotationBehavior
+    include PullResourceOrAfObj
     ##
     # Create a URL for the annotation
     # @return [String]
@@ -84,7 +85,7 @@ module BlacklightIiifSearch
       end
 
       def manifest
-        @manifest ||= ManifestBuilderService.build_manifest(presenter:, curation_concern: CurateGenericWork.find(parent_document[:id]))
+        @manifest ||= ManifestBuilderService.build_manifest(presenter:, curation_concern: pull_object_based_on_id(id: parent_document[:id]))
       end
 
       def parsed_manifest
