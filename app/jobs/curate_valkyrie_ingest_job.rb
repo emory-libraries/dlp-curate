@@ -10,6 +10,13 @@
 # in config/initializers/file_actor.rb.
 
 class CurateValkyrieIngestJob < Hyrax::ApplicationJob
+  include Sidekiq::Throttled::Job
+  sidekiq_throttle(
+    # Never allow more than 4 simultaneous jobs hitting Fedora at once
+    concurrency: { limit: 4 },
+    # Optional: cap at 30 jobs per minute
+    threshold:   { limit: 30, period: 1.minute }
+  )
   queue_as Hyrax.config.ingest_queue_name
 
   FILE_TYPE_TO_USE = {

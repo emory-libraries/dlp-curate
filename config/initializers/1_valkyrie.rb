@@ -39,7 +39,17 @@ Rails.application.config.to_prepare do
                resource_uri_transformer: uri_transformer, identifier_endpath: 'original', **_extra_arguments)
       identifier = resource_uri_transformer.call(resource, base_url) + "/#{identifier_endpath}"
       upload_file(fedora_uri: identifier, io: file, content_type:, original_filename:)
-      version_id = current_version_id(id: valkyrie_identifier(uri: identifier)) || mint_version(identifier, latest_version(identifier))
+
+      version_retries = 0
+      begin
+        version_id = current_version_id(id: valkyrie_identifier(uri: identifier)) ||
+                     mint_version(identifier, latest_version(identifier))
+      rescue Ldp::Conflict, Ldp::HttpError => e
+        raise e unless (version_retries += 1) < 5
+        sleep(1 * version_retries)
+        retry
+      end
+
       perform_find(id: Valkyrie::ID.new(identifier.to_s.sub(/^.+\/\//, protocol)), version_id:)
     end
 
@@ -49,6 +59,7 @@ Rails.application.config.to_prepare do
       max_retries = 5
 
       begin
+        io.rewind if io.respond_to?(:rewind)
         response = connection.http.put do |request|
           request.url fedora_uri
           request.headers['Content-Type'] = content_type
@@ -57,16 +68,15 @@ Rails.application.config.to_prepare do
           request.headers['Content-Disposition'] = "attachment; filename=\"#{original_filename}\""
           request.headers['digest'] = "#{sha1}=#{Digest::SHA1.file(io)}" if io.respond_to?(:to_str)
           request.headers['link'] = "<http://www.w3.org/ns/ldp#NonRDFSource>; rel=\"type\""
-          io = Faraday::UploadIO.new(io, content_type, original_filename)
-          request.body = io
+          request.body = Faraday::UploadIO.new(io, content_type, original_filename)
         end
 
         Rails.logger.info("LDP Put Response Status: #{response.status}")
-        raise Ldp::HttpError unless [201, 204].include?(response.status)
+        raise Ldp::HttpError, response unless [201, 204].include?(response.status)
       rescue Ldp::HttpError => e
         retries += 1
-
-        Rails.logger.error("LDP Put failed (HTTP #{e.respond_to?(:response) ? e.response.status : '?'}). Retry #{retries}/#{max_retries}...")
+        status = e.respond_to?(:response) && e.response ? e.response.status : '?'
+        Rails.logger.error("LDP Put failed (HTTP #{status}). Retry #{retries}/#{max_retries}...")
         raise e unless retries < max_retries
 
         sleep(5 * retries)

@@ -25,11 +25,31 @@ if Hyrax.config.valkyrie_transition?
     Wings::ModelRegistry.register(PreservationWorkflowResource, PreservationWorkflow)
     Wings::ModelRegistry.register(PreservationWorkflow, PreservationWorkflow)
 
+    fedora_url = ENV.fetch('FEDORA6_URL') { "http://localhost:8985/fcrepo/rest" }
+    fedora_connection = Hyrax.config.fedora_connection_builder.call(fedora_url)
+
+    fedora_connection.options.timeout = 60      # Total read timeout (seconds)
+    fedora_connection.options.open_timeout = 10 # Connection establishment timeout
+
+    # Insert Faraday::Retry at the top of the middleware stack
+    fedora_connection.builder.insert(
+      0,
+      Faraday::Retry::Middleware,
+      max:                 2,
+      interval:            0.5,
+      interval_randomness: 0.5,
+      backoff_factor:      2,
+      methods:             Faraday::Retry::Middleware::IDEMPOTENT_METHODS + [:post, :patch],
+      exceptions:          Faraday::Retry::Middleware::DEFAULT_EXCEPTIONS + [
+        Faraday::ConnectionFailed,
+        Faraday::ServerError
+      ],
+      retry_statuses:      [429, 500, 502, 503, 504]
+    )
+
     Valkyrie::MetadataAdapter.register(
       Frigg::MetadataAdapter.new(
-        connection:     ::Ldp::Client.new(Hyrax.config.fedora_connection_builder.call(
-          ENV.fetch('FEDORA6_URL') { "http://localhost:8985/fcrepo/rest" }
-        )),
+        connection:     ::Ldp::Client.new(fedora_connection),
         base_path:      ENV.fetch('FEDORA_BASE_PATH', Rails.env).gsub(/^\/|\/$/, ''),
         schema:         Valkyrie::Persistence::Fedora::PermissiveSchema.new(Hyrax::SimpleSchemaLoader.new.permissive_schema_for_valkrie_adapter),
         fedora_version: 6
