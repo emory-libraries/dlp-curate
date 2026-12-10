@@ -2,6 +2,15 @@
 
 # rubocop:disable Metrics/ClassLength
 class FileSetCleanUpJob < Hyrax::ApplicationJob
+  include Sidekiq::Throttled::Job
+
+  sidekiq_throttle(
+    # Never allow more than 4 simultaneous jobs hitting Fedora at once
+    concurrency: { limit: 4 },
+    # Optional: cap at 30 jobs per minute
+    threshold:   { limit: 30, period: 1.minute }
+  )
+
   def perform(file_set_id = nil)
     CSV.open("config/emory/index_file_set_results.csv", "w") do |csv|
       if file_set_id.present?
