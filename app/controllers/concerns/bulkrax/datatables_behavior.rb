@@ -1,5 +1,6 @@
 # frozen_string_literal: true
-# Bulkrax v9.3.5 override: #build_export_metadata, #build_files_metadata, #build_relationship_metadata, #build_value, and #handle_join_on_export
+# Bulkrax v9.3.5 override: #entry_table_search, #importer_table_search, #exporter_table_search (MySQL casts),
+#   #format_importers, #format_entries and #entry_util_links
 
 module Bulkrax
   module DatatablesBehavior
@@ -31,7 +32,7 @@ module Bulkrax
 
       ['identifier', 'id', 'status_message', 'type', 'updated_at'].map do |col|
         column = Bulkrax::Entry.arel_table[col]
-        column = Arel::Nodes::NamedFunction.new('CAST', [column.as('text')])
+        column = Arel::Nodes::NamedFunction.new('CAST', [column.as(search_cast_type)]) # Emory alteration
         column = Arel::Nodes::NamedFunction.new('LOWER', [column])
         @entry_table_search = if @entry_table_search
                                 @entry_table_search.or(column.matches("%#{table_search_value}%"))
@@ -51,7 +52,7 @@ module Bulkrax
 
       ['name', 'id', 'status_message', 'last_error_at', 'last_succeeded_at', 'updated_at'].map do |col|
         column = Bulkrax::Importer.arel_table[col]
-        column = Arel::Nodes::NamedFunction.new('CAST', [column.as('text')])
+        column = Arel::Nodes::NamedFunction.new('CAST', [column.as(search_cast_type)]) # Emory alteration
         column = Arel::Nodes::NamedFunction.new('LOWER', [column])
         @importer_table_search = if @importer_table_search
                                    @importer_table_search.or(column.matches("%#{table_search_value}%"))
@@ -71,7 +72,7 @@ module Bulkrax
 
       ['name', 'status_message', 'created_at'].map do |col|
         column = Bulkrax::Exporter.arel_table[col]
-        column = Arel::Nodes::NamedFunction.new('CAST', [column.as('text')])
+        column = Arel::Nodes::NamedFunction.new('CAST', [column.as(search_cast_type)]) # Emory alteration
         column = Arel::Nodes::NamedFunction.new('LOWER', [column])
         @exporter_table_search = if @exporter_table_search
                                    @exporter_table_search.or(column.matches("%#{table_search_value}%"))
@@ -81,6 +82,11 @@ module Bulkrax
       end
 
       @exporter_table_search
+    end
+
+    # Emory addition: MySQL cannot CAST AS text, which made every table search fail; it casts to CHAR.
+    def search_cast_type
+      Bulkrax::Importer.connection.adapter_name.match?(/mysql/i) ? 'CHAR' : 'text'
     end
 
     def format_importers(importers)
