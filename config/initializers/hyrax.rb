@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+require 'faraday/retry'
 
 Hyrax.config do |config|
   # Injected via `rails g hyrax:work CurateGenericWork`
@@ -77,6 +78,29 @@ Hyrax.config do |config|
   # config.citations = false
 
   config.characterization_options = { ch12n_tool: ENV.fetch('CH12N_TOOL', 'fits').to_sym }
+
+  config.fedora_connection_builder = lambda do |url|
+    Faraday.new(url) do |f|
+      f.request :retry,
+                max: 3,
+                interval: 0.5,
+                interval_randomness: 0.5,
+                backoff_factor: 2,
+                methods: Faraday::Retry::Middleware::IDEMPOTENT_METHODS + [:post, :patch],
+                exceptions: Faraday::Retry::Middleware::DEFAULT_EXCEPTIONS + [
+                  Faraday::ConnectionFailed,
+                  Faraday::ServerError
+                ],
+                retry_statuses: [429, 500, 502, 503, 504]
+
+      f.response :logger, Rails.logger, headers: true, bodies: false
+      f.request :multipart
+      f.request :url_encoded
+      f.options.timeout = 60
+      f.options.open_timeout = 10
+      f.adapter Faraday.default_adapter
+    end
+  end
 
   # Where to store tempfiles, leave blank for the system temp directory (e.g. /tmp)
   # config.temp_file_base = '/home/developer1'
