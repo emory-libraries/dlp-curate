@@ -157,7 +157,9 @@ RSpec.describe CreateDerivativesJob, :clean do
     end
 
     it "logs info and warn" do
-      expect(logger).to receive(:info).with("CreateDerivativesJob for #{filename} started at #{DateTime.current}")
+      freeze_time do
+        expect(logger).to receive(:info).with("CreateDerivativesJob for #{filename} started at #{DateTime.current}")
+      end
       expect(logger).to receive(:warn).with("Error occurred in CreateDerivativesJob for #{filename}")
       described_class.perform_now(file_set, file.id)
     end

@@ -55,6 +55,7 @@ RSpec.configure do |config|
 
   config.include Devise::Test::ControllerHelpers, type: :controller
   config.include ShowMeTheCookies, type: :system
+  config.include ActiveSupport::Testing::TimeHelpers
 
   config.before(:suite) do
     ActiveJob::Base.queue_adapter = :test
