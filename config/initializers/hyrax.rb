@@ -82,16 +82,16 @@ Hyrax.config do |config|
   config.fedora_connection_builder = lambda do |url|
     Faraday.new(url) do |f|
       f.request :retry,
-                max: 3,
-                interval: 0.5,
+                max:                 3,
+                interval:            0.5,
                 interval_randomness: 0.5,
-                backoff_factor: 2,
-                methods: Faraday::Retry::Middleware::IDEMPOTENT_METHODS + [:post, :patch],
-                exceptions: Faraday::Retry::Middleware::DEFAULT_EXCEPTIONS + [
+                backoff_factor:      2,
+                methods:             Faraday::Retry::Middleware::IDEMPOTENT_METHODS + [:post, :patch],
+                exceptions:          Faraday::Retry::Middleware::DEFAULT_EXCEPTIONS + [
                   Faraday::ConnectionFailed,
                   Faraday::ServerError
                 ],
-                retry_statuses: [429, 500, 502, 503, 504]
+                retry_statuses:      [429, 500, 502, 503, 504]
 
       f.response :logger, Rails.logger, headers: true, bodies: false
       f.request :multipart
