@@ -292,6 +292,8 @@ RSpec.describe CurateGenericWorkIndexer do
       end
 
       it 'returns manifest_cache_key' do
+        allow(indexer).to receive(:found_pmf_transcript_id).and_return(nil)
+
         expect(Digest::MD5).to receive(:hexdigest).with("Test title0restricted[\"4881jwstww-cor\", \"7719kd51jq-cor\"]") # zero because number of file_sets attached to the work is zero
         indexer.generate_solr_document
       end
@@ -363,6 +365,27 @@ RSpec.describe CurateGenericWorkIndexer do
     it 'indexes full text data' do
       expect(solr_document['all_text_timv']).to eq(work.full_text_data)
       expect(solr_document['all_text_tsimv']).to eq(work.full_text_data)
+    end
+  end
+
+  describe 'when pmf file set is Full Text file', :clean, perform_enqueued: [CurateAfIngestJob] do
+    let(:full_text_pmf) do
+      FactoryBot.build(:uploaded_file,
+                       file:                     'Full Text',
+                       preservation_master_file: File.open(fixture_path + '/full_text_data/page_1_transcript.txt'),
+                       fileset_use:              'primary')
+    end
+
+    let(:work) { FactoryBot.create(:public_work) }
+    let(:user) { FactoryBot.create(:user) }
+    let(:full_text_file_set) { work.file_sets.last }
+
+    before { AttachFilesToWorkJob.new.perform(work, [full_text_pmf]) }
+
+    it 'indexes full text pmf id' do
+      allow(work).to receive(:rendering_ids).and_return([full_text_file_set.id])
+
+      expect(solr_document['rendered_transcript_id_ssi']).to eq(full_text_file_set.id)
     end
   end
 

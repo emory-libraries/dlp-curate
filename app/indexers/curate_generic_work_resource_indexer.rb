@@ -49,6 +49,7 @@ class CurateGenericWorkResourceIndexer < Hyrax::Indexers::PcdmObjectIndexer(Cura
       solr_doc['child_works_for_lux_tesim'] = child_works_for_lux
       solr_doc['parent_work_for_lux_tesim'] = parent_work_for_lux
       solr_doc['source_collection_title_ssim'] = source_collection_title
+      solr_doc['rendered_transcript_id_ssi'] = found_pmf_transcript_id
     end
 
     def add_display_fields(solr_doc)
@@ -277,6 +278,13 @@ class CurateGenericWorkResourceIndexer < Hyrax::Indexers::PcdmObjectIndexer(Cura
       solr_doc['human_readable_data_collection_dates_tesim'] = human_readable_data_collection_dates
       solr_doc['human_readable_conference_dates_tesim'] = [human_readable_conference_dates]
       solr_doc['human_readable_copyright_date_tesim'] = [human_readable_copyright_date]
+    end
+
+    def found_pmf_transcript_id
+      resource.rendering_ids.find do |id|
+        fs = Hyrax.query_service.find_by(id:)
+        fs.preservation_master_file&.original_filename&.include?('.txt')
+      end&.to_s
     end
 end
 # rubocop:enable Metrics/ClassLength
