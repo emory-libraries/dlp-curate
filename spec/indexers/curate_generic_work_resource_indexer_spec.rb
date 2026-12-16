@@ -489,5 +489,21 @@ RSpec.describe CurateGenericWorkResourceIndexer do
         expect(solr_document['all_text_tsimv']).to eq 'Full text content here'
       end
     end
+
+    context 'when full text pmf exists' do
+      let(:resource_id) { Valkyrie::ID.new('work-id') }
+      let(:attributes) { { id: resource_id, title: ['Test'], visibility: 'open' } }
+      let(:fs_id) { '123456' }
+      let(:file_set) { instance_double('FileSetResource', id: fs_id) }
+      let(:pmf_file_metadata) { instance_double('Hyrax::FileMetadata', original_filename: "Full Text Data.txt") }
+
+      it 'indexes rendered transcript id' do
+        allow(resource).to receive(:rendering_ids).and_return([fs_id])
+        allow(Hyrax.query_service).to receive(:find_by).with(id: fs_id).and_return(file_set)
+        allow(file_set).to receive(:preservation_master_file).and_return(pmf_file_metadata)
+
+        expect(solr_document['rendered_transcript_id_ssi']).to eq fs_id
+      end
+    end
   end
 end

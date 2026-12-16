@@ -30,6 +30,7 @@ class CurateGenericWorkIndexer < Hyrax::WorkIndexer
       # the next two fields are for display and search, not for security
       solr_doc['visibility_group_ssi'] = visibility_group_for_lux
       solr_doc['human_readable_visibility_ssi'] = human_readable_visibility
+      solr_doc['rendered_transcript_id_ssi'] = found_pmf_transcript_id
 
       add_full_text_data_to(solr_doc)
       add_human_readable_data_to(solr_doc)
@@ -187,6 +188,13 @@ class CurateGenericWorkIndexer < Hyrax::WorkIndexer
     representative_file_set&.pdf? ? 'pdf' : nil
   rescue Blacklight::Exceptions::RecordNotFound
     nil
+  end
+
+  def found_pmf_transcript_id
+    object.rendering_ids.find do |id|
+      fs = FileSet.find(id)
+      fs.pulled_preservation_master_file&.original_name&.include?('.txt')
+    end
   end
 
   private
