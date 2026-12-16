@@ -1,69 +1,39 @@
 # frozen_string_literal: true
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe DateService do
-  let(:service) { described_class.instance }
+  describe ".call" do
+    subject(:formatted_date) { described_class.call(date) }
 
-  describe 'getting the human-readable version' do
-    it 'provides a string for unknown dates' do
-      expect(service.human_readable_date('XXXX')).to eq('unknown')
+    [
+      ["unknown dates", "XXXX", "unknown"],
+      ["known month with unknown year", "XXXX-10", "October (year unknown)"],
+      ["single years", "1934", "1934"],
+      ["years with a final unspecified digit", "193X", "1930s"],
+      ["years with two final unspecified digits (2000s)", "20XX", "2000s"],
+      ["years with two final unspecified digits (1900s)", "19XX", "1900s"],
+      ["uncertain years", "1934?", "1934 approx."],
+      ["approximate years", "1976~", "1976 approx."],
+      ["known year ranges", "1981/1985", "1981 to 1985"],
+      ["year ranges with unspecified digits", "194X/195X", "1940s to 1950s"],
+      ["uncertain year ranges", "1942?/1944?", "between 1942 and 1944"],
+      ["exact dates in YYYY-MM-DD format", "1934-09-07", "September 7, 1934"],
+      ["known day and month with unknown year", "XXXX-09-07", "September 7, year unknown"],
+      ["known month and year with unknown day", "1962-02", "February 1962"],
+      ["uncertain month and year with unknown day", "1940-02~", "February 1940 approx."],
+      ["unexpected formatting", "2019-XX-07", "2019-XX-07"],
+      ["invalid multi-slash ranges", "1981/1985/1990", "1981/1985/1990"],
+      ["nil input", nil, nil]
+    ].each do |description, input, expected|
+      context "with #{description}" do
+        let(:date) { input }
+
+        it { is_expected.to eq(Array(expected)) }
+      end
     end
 
-    it 'provides a string for known month with unknown year' do
-      expect(service.human_readable_date('XXXX-10')).to eq('October (year unknown)')
-    end
-
-    it 'provides a string for single years' do
-      expect(service.human_readable_date('1934')).to eq('1934')
-    end
-
-    it 'provides a string for years with a final unspecified digit' do
-      expect(service.human_readable_date('193X')).to eq('1930s')
-    end
-
-    it 'provides a string for years with two final unspecified digits' do
-      expect(service.human_readable_date('20XX')).to eq('2000s')
-      expect(service.human_readable_date('19XX')).to eq('1900s')
-    end
-
-    it 'provides a string for uncertain years' do
-      expect(service.human_readable_date('1934?')).to eq('1934 approx.')
-    end
-
-    it 'provides a string for known year ranges' do
-      expect(service.human_readable_date('1981/1985')).to eq('1981 to 1985')
-    end
-
-    it 'provides a string for year ranges with unspecified digits' do
-      expect(service.human_readable_date('194X/195X')).to eq('1940s to 1950s')
-    end
-
-    it 'provides a string for uncertain year ranges' do
-      expect(service.human_readable_date('1942?/1944?')).to eq('between 1942 and 1944')
-    end
-
-    it 'provides a string for exact dates in YYYY-MM-DD format' do
-      expect(service.human_readable_date('1934-09-07')).to eq('September 7, 1934')
-    end
-
-    it 'provides a string for dates with known day and month but unknown year' do
-      expect(service.human_readable_date('XXXX-09-07')).to eq('September 7, year unknown')
-    end
-
-    it 'provides a string for dates with known month and year but unknown day' do
-      expect(service.human_readable_date('1962-02')).to eq('February 1962')
-    end
-
-    it 'provides a string for dates uncertain month and year but unknown day' do
-      expect(service.human_readable_date('1940-02~')).to eq('February 1940 approx.')
-    end
-
-    it 'provides a string for dates with uncertain year but unknown month and day' do
-      expect(service.human_readable_date('1976~')).to eq('1976 approx.')
-    end
-
-    it 'leaves dates with unexpected formatting unaltered' do
-      expect(service.human_readable_date('2019-XX-07')).to eq('2019-XX-07')
+    it "can be passed as a proc to Enumerable methods" do
+      expect(%w[XXXX 193X 1962-02].map(&described_class)).to eq([["unknown"], ["1930s"], ["February 1962"]])
     end
   end
 end

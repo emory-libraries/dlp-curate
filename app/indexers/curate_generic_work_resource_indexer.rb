@@ -216,42 +216,6 @@ class CurateGenericWorkResourceIndexer < Hyrax::Indexers::PcdmObjectIndexer(Cura
       nil
     end
 
-    def human_readable_date_created
-      return if resource.date_created.blank?
-      DateService.instance.human_readable_date(resource.date_created)
-    rescue StandardError
-      nil
-    end
-
-    def human_readable_date_issued
-      return if resource.date_issued.blank?
-      DateService.instance.human_readable_date(resource.date_issued)
-    rescue StandardError
-      nil
-    end
-
-    def human_readable_data_collection_dates
-      dates = Array(resource.data_collection_dates)
-      return [] if dates.empty?
-      dates.map { |date| DateService.instance.human_readable_date(date) }
-    rescue StandardError
-      []
-    end
-
-    def human_readable_conference_dates
-      return if resource.conference_dates.blank?
-      DateService.instance.human_readable_date(resource.conference_dates)
-    rescue StandardError
-      nil
-    end
-
-    def human_readable_copyright_date
-      return if resource.copyright_date.blank?
-      DateService.instance.human_readable_date(resource.copyright_date)
-    rescue StandardError
-      nil
-    end
-
     def add_full_text_data_to(solr_doc)
       full_text = full_text_data
       return if full_text.blank?
@@ -273,11 +237,11 @@ class CurateGenericWorkResourceIndexer < Hyrax::Indexers::PcdmObjectIndexer(Cura
       solr_doc['human_readable_content_type_ssim'] = [human_readable_content_type]
       solr_doc['human_readable_rights_statement_ssim'] = [human_readable_rights_statement]
       solr_doc['human_readable_re_use_license_ssim'] = [human_readable_re_use_license]
-      solr_doc['human_readable_date_created_tesim'] = [human_readable_date_created]
-      solr_doc['human_readable_date_issued_tesim'] = [human_readable_date_issued]
-      solr_doc['human_readable_data_collection_dates_tesim'] = human_readable_data_collection_dates
-      solr_doc['human_readable_conference_dates_tesim'] = [human_readable_conference_dates]
-      solr_doc['human_readable_copyright_date_tesim'] = [human_readable_copyright_date]
+      solr_doc['human_readable_date_created_tesim'] = DateService.call(resource.date_created)
+      solr_doc['human_readable_date_issued_tesim'] = DateService.call(resource.date_issued)
+      solr_doc['human_readable_data_collection_dates_tesim'] = DateService.call(resource.data_collection_dates)
+      solr_doc['human_readable_conference_dates_tesim'] = DateService.call(resource.conference_dates)
+      solr_doc['human_readable_copyright_date_tesim'] = DateService.call(resource.copyright_date)
     end
 
     def found_pmf_transcript_id

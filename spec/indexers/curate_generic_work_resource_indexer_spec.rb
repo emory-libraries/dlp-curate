@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 require 'rails_helper'
 
 RSpec.describe CurateGenericWorkResourceIndexer do
@@ -361,7 +360,6 @@ RSpec.describe CurateGenericWorkResourceIndexer do
       allow(FormatLabelService.instance).to receive(:label).and_return('Audio')
       allow(RightsStatementLabelService.instance).to receive(:label).and_return('In Copyright')
       allow(LicensesLabelService.instance).to receive(:label).and_return('CC BY 4.0')
-      allow(DateService.instance).to receive(:human_readable_date).and_return('Human Date')
     end
 
     it 'indexes human_readable_content_type' do
@@ -377,23 +375,23 @@ RSpec.describe CurateGenericWorkResourceIndexer do
     end
 
     it 'indexes human_readable_date_created' do
-      expect(solr_document['human_readable_date_created_tesim']).to eq ['Human Date']
+      expect(solr_document['human_readable_date_created_tesim']).to eq ['October 15, 1940']
     end
 
     it 'indexes human_readable_date_issued' do
-      expect(solr_document['human_readable_date_issued_tesim']).to eq ['Human Date']
+      expect(solr_document['human_readable_date_issued_tesim']).to eq ['January 15, 1941']
     end
 
     it 'indexes human_readable_data_collection_dates' do
-      expect(solr_document['human_readable_data_collection_dates_tesim']).to eq ['Human Date']
+      expect(solr_document['human_readable_data_collection_dates_tesim']).to eq ['January 1, 2020']
     end
 
     it 'indexes human_readable_conference_dates' do
-      expect(solr_document['human_readable_conference_dates_tesim']).to eq ['Human Date']
+      expect(solr_document['human_readable_conference_dates_tesim']).to eq ['June 15, 1995']
     end
 
     it 'indexes human_readable_copyright_date' do
-      expect(solr_document['human_readable_copyright_date_tesim']).to eq ['Human Date']
+      expect(solr_document['human_readable_copyright_date_tesim']).to eq ['1922']
     end
   end
 
