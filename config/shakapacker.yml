@@ -3,10 +3,13 @@
 default: &default
   source_path: app/javascript
   source_entry_path: /
+  nested_entries: false
   public_root_path: public
   public_output_path: packs
-  cache_path: tmp/webpacker
+  cache_path: tmp/shakapacker
   webpack_compile_output: true
+  javascript_transpiler: "babel"
+  css_modules_export_mode: "default"
 
   # Additional paths webpack should look up modules
   # ['app/assets', 'engine/foo/app/assets']
@@ -40,8 +43,6 @@ development:
     port: 3035
     # Hot Module Replacement updates modules while the application is running without a full reload
     hmr: false
-    # Defaults to the inverse of hmr. Uncomment to manually set this.
-    # live_reload: true
     client:
       # Should we show a full-screen overlay in the browser when there are compiler errors or warnings?
       overlay: true

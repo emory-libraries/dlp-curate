@@ -1,4 +1,4 @@
-const { webpackConfig, merge } = require("shakapacker")
+const { generateWebpackConfig, merge } = require("shakapacker")
 const customConfig = {
   module: {
     rules: [
@@ -23,4 +23,4 @@ const customConfig = {
   }
 }
 
-module.exports = merge(customConfig, webpackConfig)
+module.exports = merge(generateWebpackConfig(), customConfig)
