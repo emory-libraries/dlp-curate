@@ -5,12 +5,10 @@ class User < ApplicationRecord
   include Hydra::User
   # Connects this user object to Role-management behaviors.
   include Hydra::RoleManagement::UserRoles
-
-  # Connects this user object to Hyrax behaviors.
   include Hyrax::User
   include Hyrax::UserUsageStats
 
-  class NilShibbolethUserError < RuntimeError
+  class NilSamlUserError < RuntimeError
     attr_accessor :auth
 
     def initialize(message = nil, auth = nil)
@@ -23,8 +21,8 @@ class User < ApplicationRecord
   include Blacklight::User
   # Include devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable and :omniauthable
-  # remove :database_authenticatable in production, remove :validatable to integrate with Shibboleth
-  devise_modules = [:omniauthable, :rememberable, :trackable, omniauth_providers: [:shibboleth], authentication_keys: [:uid]]
+  # remove :database_authenticatable in production, remove :validatable to integrate with SAML
+  devise_modules = [:omniauthable, :rememberable, :trackable, omniauth_providers: [:saml], authentication_keys: [:uid]]
   devise_modules.prepend(:database_authenticatable) if AuthConfig.use_database_auth?
   devise(*devise_modules)
 
@@ -46,26 +44,27 @@ class User < ApplicationRecord
     roles.any? { |r| r.name.include? "viewer" }
   end
 
-  # When a user authenticates via shibboleth, find their User object or make
-  # a new one. Populate it with data we get from shibboleth.
+  # When a user authenticates via SAML, find their User object or make
+  # a new one. Populate it with data we get from SAML.
   # @param [OmniAuth::AuthHash] auth
   def self.from_omniauth(auth)
     begin
-      user = find_by!(provider: auth.provider, uid: auth.info.uid)
+      user = find_by!(provider: ['shibboleth', 'saml'], uid: auth.info.uid)
     rescue ActiveRecord::RecordNotFound
       log_omniauth_error(auth)
       return User.new
     end
     user.assign_attributes(display_name: auth.info.display_name, ppid: auth.uid)
     # tezprox@emory.edu isn't a real email address
-    user.email = auth.info.uid + '@emory.edu' unless auth.info.uid == 'tezprox'
+    user.email = "#{auth.info.uid}@emory.edu" unless auth.info.uid == 'tezprox'
+    user.provider = 'saml'
     user.save
     user
   end
 
   def self.log_omniauth_error(auth)
-    if auth.info.uid.empty?
-      Rails.logger.error "Nil user detected: Shibboleth didn't pass a uid for #{auth.inspect}"
+    if auth.info.uid.blank?
+      Rails.logger.error "Nil user detected: SAML didn't pass a uid for #{auth.inspect}"
     else
       # Log unauthorized logins to error.
       Rails.logger.error "Unauthorized user attemped login: #{auth.inspect}"
@@ -73,7 +72,7 @@ class User < ApplicationRecord
   end
 end
 
-# [Hyrax-override-hyrax-v5.2.0] Since in production we're using shibboleth, and this removes the password
+# [Hyrax-override-hyrax-v5.2.0] Since in production we're using SAML, and this removes the password
 #   methods from the User model, we need to override it.
 module Hyrax::User
   module ClassMethods

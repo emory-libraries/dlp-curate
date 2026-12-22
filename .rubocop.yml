@@ -42,6 +42,7 @@ Metrics/BlockLength:
         - app/controllers/catalog_controller.rb
         - app/importers/curate_collection_importer.rb
         - app/views/manifest/manifest.json.jbuilder
+        - config/environments/*
         - config/initializers/*
         - config/routes.rb
         - lib/tasks/curate_books.rake

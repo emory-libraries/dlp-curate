@@ -2,6 +2,6 @@ database:
   admin:
     - adminuser001
 
-shibboleth:
+saml:
   admin:
     - adminuser002

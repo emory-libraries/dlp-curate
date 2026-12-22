@@ -67,6 +67,15 @@ jobs:
             FCREPO_TEST_PORT: 8080
             FCREPO6_DOMAIN: << parameters.fcrepo6_domain >>
             SPEC_OPTS: --profile 10 --format RspecJunitFormatter --out /tmp/test-results/rspec.xml --format progress
+            SP_ENTITY: 'test-entity-id'
+            IDP_CERT: 'test-cert'
+            SP_CERT: 'test-certificate'
+            SP_KEY: 'test-private-key'
+            ASSERTION_CS_URL: 'http://localhost:3000/users/auth/saml/callback'
+            ASSERTION_LOGOUT_URL: 'https://login.emory.edu/idp/profile/SAML2/Redirect/SLO'
+            ISSUER: 'test-issuer'
+            IDP_SSO_TARGET_URL: 'https://login.emory.edu/idp/profile/SAML2/Redirect/SSO'
+            IDP_SLO_TARGET_URL: 'https://login.emory.edu/idp/profile/SAML2/Redirect/SLO'
         parallelism: 4
         steps:
             - checkout

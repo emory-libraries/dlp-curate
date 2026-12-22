@@ -3,7 +3,7 @@ require 'rails_helper'
 
 RSpec.describe OmniauthCallbacksController do
   before do
-    User.create(provider:     'shibboleth',
+    User.create(provider:     'saml',
                 uid:          'brianbboys1967',
                 ppid:         'P0000001',
                 display_name: 'Brian Wilson')
@@ -12,7 +12,7 @@ RSpec.describe OmniauthCallbacksController do
   end
   OmniAuth.config.mock_auth[:shib] =
     OmniAuth::AuthHash.new(
-      provider: 'shibboleth',
+      provider: 'saml',
       uid:      "P0000001",
       info:     {
         display_name: "Brian Wilson",
@@ -26,14 +26,14 @@ RSpec.describe OmniauthCallbacksController do
     end
 
     it "redirects to origin" do
-      post :shibboleth
+      post :saml
       expect(response.redirect_url).to eq 'http://test.host/example'
     end
   end
 
   context "when origin is missing" do
     it "redirects to dashboard" do
-      post :shibboleth
+      post :saml
       expect(response.redirect_url).to include 'http://test.host/dashboard'
     end
   end
