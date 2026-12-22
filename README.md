@@ -19,7 +19,7 @@ A repository application for digital curators (preservation, rights and metadata
 
 ## Database Authentication
 
-In a production environment, we will use Shibboleth for authentication. However, in a development environment we will be using a local database.
+In a production environment, we will use SAML for authentication. However, in a development environment we will be using a local database.
 
 ## Local Development Setup
 

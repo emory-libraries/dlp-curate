@@ -14,11 +14,17 @@ Devise.setup do |config|
   # Configure the parent class to the devise controllers.
   # config.parent_controller = 'DeviseController'
   config.authentication_keys = [:uid]
-  config.omniauth :shibboleth,
-                  uid_field:      'uid',
-                  info_fields:    { display_name: 'displayName', uid: 'uid', mail: 'mail' },
-                  callback_url:   '/users/auth/shibboleth/callback',
-                  strategy_class: OmniAuth::Strategies::Shibboleth
+  config.omniauth :saml,
+                  idp_cert:                       Rails.application.config.idp_cert,
+                  certificate:                    Rails.application.config.certificate,
+                  private_key:                    Rails.application.config.private_key,
+                  attribute_statements:           Rails.application.config.attribute_statements,
+                  security:                       Rails.application.config.security,
+                  uid_attribute:                  Rails.application.config.uid_attribute,
+                  assertion_consumer_service_url: Rails.application.config.assertion_consumer_service_url,
+                  sp_entity_id:                   Rails.application.config.sp_entity_id,
+                  idp_sso_service_url:            'https://login.emory.edu/idp/profile/SAML2/Redirect/SSO'
+
   # ==> Mailer Configuration
   # Configure the e-mail address which will be shown in Devise::Mailer,
   # note that it will be overwritten if you use your own mailer class

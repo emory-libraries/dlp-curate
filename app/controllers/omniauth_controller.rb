@@ -2,9 +2,9 @@
 
 class OmniauthController < Devise::SessionsController
   def new
-    # Rails.logger.debug "SessionsController#new: request.referer = #{request.referer}"
     if Rails.env.production?
-      redirect_to user_shibboleth_omniauth_authorize_path
+      @origin = stored_location_for(:user) || request.referer
+      render :new, layout: false
     else
       super
     end

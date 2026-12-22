@@ -71,7 +71,7 @@ class UserSetup
       @logger.debug "Creating new user #{uid}"
       user = ::User.create(uid:)
       user.password = "123456" if set_default_password?
-      user.ppid = uid # temporary ppid, will get replaced when user signs in with shibboleth
+      user.ppid = uid # temporary ppid, will get replaced when user signs in with SAML
       user.provider = provider
       user.save
       user

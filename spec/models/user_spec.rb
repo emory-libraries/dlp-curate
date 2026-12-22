@@ -4,7 +4,7 @@ require 'rails_helper'
 RSpec.describe User, :clean do
   before do
     # User must exists before tests can run
-    described_class.create(provider:     'shibboleth',
+    described_class.create(provider:     'saml',
                            uid:          'brianbboys1967',
                            ppid:         'P0000001',
                            display_name: 'Brian Wilson')
@@ -12,7 +12,7 @@ RSpec.describe User, :clean do
 
   let(:auth_hash) do
     OmniAuth::AuthHash.new(
-      provider: 'shibboleth',
+      provider: 'saml',
       uid:      "P0000001",
       info:     {
         display_name: "Brian Wilson",
@@ -23,8 +23,8 @@ RSpec.describe User, :clean do
   let(:user) { described_class.from_omniauth(auth_hash) }
 
   context "has attributes" do
-    it "has Shibboleth as a provider" do
-      expect(user.provider).to eq 'shibboleth'
+    it "has SAML as a provider" do
+      expect(user.provider).to eq 'saml'
     end
     it "has a uid" do
       expect(user.uid).to eq auth_hash.info.uid
@@ -40,7 +40,7 @@ RSpec.describe User, :clean do
   context "updating an existing user" do
     let(:updated_auth_hash) do
       OmniAuth::AuthHash.new(
-        provider: 'shibboleth',
+        provider: 'saml',
         uid:      "P0000002",
         info:     {
           display_name: "Boaty McBoatface",
@@ -49,7 +49,7 @@ RSpec.describe User, :clean do
       )
     end
 
-    it "updates ppid and display_name with values from shibboleth" do
+    it "updates ppid and display_name with values from saml" do
       expect(user.uid).to eq auth_hash.info.uid
       expect(user.ppid).to eq auth_hash.uid
       expect(user.display_name).to eq auth_hash.info.display_name
@@ -74,7 +74,7 @@ RSpec.describe User, :clean do
   context "attempting to sign in a new user" do
     let(:new_auth_hash) do
       OmniAuth::AuthHash.new(
-        provider: 'shibboleth',
+        provider: 'saml',
         uid:      'P0000003',
         info:     {
           display_name: 'Fake Person',
@@ -93,10 +93,10 @@ RSpec.describe User, :clean do
     end
   end
 
-  context "invalid shibboleth data" do
+  context "invalid saml data" do
     let(:invalid_auth_hash) do
       OmniAuth::AuthHash.new(
-        provider: 'shibboleth',
+        provider: 'saml',
         uid:      '',
         info:     {
           display_name: '',
@@ -116,7 +116,7 @@ RSpec.describe User, :clean do
   end
 
   context "using user factories" do
-    it "makes a user with expected shibboleth fields" do
+    it "makes a user with expected saml fields" do
       user = FactoryBot.create(:user)
       expect(user.display_name).to be_instance_of String
       expect(user.uid).to be_instance_of String

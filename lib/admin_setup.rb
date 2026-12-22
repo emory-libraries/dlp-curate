@@ -48,7 +48,7 @@ class AdminSetup
     @logger.debug "Making admin #{uid}"
     admin_user = ::User.find_or_create_by(uid:)
     admin_user.password = "123456" if set_default_password?
-    admin_user.ppid = uid # temporary ppid, will get replaced when user signs in with shibboleth
+    admin_user.ppid = uid # temporary ppid, will get replaced when user signs in with SAML
     admin_user.provider = provider
     admin_user.save
     admin_role.users << admin_user
