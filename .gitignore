@@ -27,6 +27,8 @@ coverage
 yarn-debug.log*
 .yarn-integrity
 public/assets/
+public/packs
+public/packs-test
 
 # Ignore OS-specific files
 **/.DS_Store
